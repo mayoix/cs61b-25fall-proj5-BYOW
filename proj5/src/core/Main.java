@@ -20,7 +20,7 @@ public class Main {
     private static TERenderer ter;
     private static World world;
 
-//    public static void main(String[] args) {
+    public static void main(String[] args) {
 //        ter = new TERenderer();
 //        ter.initialize(WIDTH, HEIGHT);
 //
@@ -114,5 +114,5 @@ public class Main {
 //        if (world.isLevelCleared()) {
 //            world.nextLevel();
 //        }
-//    }
+    }
 }
