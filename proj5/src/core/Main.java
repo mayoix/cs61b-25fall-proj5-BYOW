@@ -16,7 +16,7 @@ public class Main {
             for (int x = 0; x < test.width; x++) {
                 for (int y = 0; y < test.height; y++) {
                     if (test.tiles[x][y].sta == World.tile.status.notEatenBean) {
-                        world[x][y] = Tileset.WALL;
+                        world[x][y] = Tileset.FLOWER;
                     } else {
                         world[x][y] = Tileset.NOTHING;
                     }
