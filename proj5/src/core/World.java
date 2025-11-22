@@ -6,7 +6,7 @@ import java.util.*;
 
 
 public class World {
-    public int randomSeed;
+    public long randomSeed;
     Random randGenerator;
     public final int width;
     public final int height;
@@ -142,7 +142,7 @@ public class World {
     }
     public Set<room> rooms;
     public tile[][] tiles;
-    public World(int inputSeed) {
+    public World(long inputSeed) {
         randomSeed = inputSeed;
         randGenerator = new Random(randomSeed);
         numRooms = randGenerator.nextInt(20, 30);//房间数量是否要硬编码？
