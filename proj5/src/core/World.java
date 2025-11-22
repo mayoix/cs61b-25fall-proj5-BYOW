@@ -17,6 +17,7 @@ public class World {
     public final int avgRoomSize;
     public int totalRoomSize;
     public class tile {
+
         public enum status {
             wall,
             emptySpace,
@@ -26,6 +27,10 @@ public class World {
         status sta;
         public tile(status s) {
             sta = s;
+        }
+
+        public status getStatus() {
+            return sta;
         }
     }
     public class point {
