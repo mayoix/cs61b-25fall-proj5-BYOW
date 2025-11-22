@@ -23,7 +23,7 @@ public class Main {
     public static void main(String[] args) {
         // initialize the tile rendering engine with a window of size WIDTH x HEIGHT
         TERenderer ter = new TERenderer();
-        World test = new World(1);
+        World test = new World(2);
         ter.initialize(test.width, test.height);
 
         // initialize tiles
