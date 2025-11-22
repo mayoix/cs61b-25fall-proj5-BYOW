@@ -25,51 +25,7 @@ public class RandomWorldSubmissionDemo {
         ter.initialize(maxWidth, maxHeight);
 
         for (long seed : seeds) {
-            World test = new World((int)(seed % Integer.MAX_VALUE));
-            ter.initialize(test.width, test.height);
-
-            // initialize tiles
-            TETile[][] world = new TETile[test.width][test.height];
-            for (int x = 0; x < test.width; x++) {
-                for (int y = 0; y < test.height; y++) {
-                    if (test.tiles[x][y].getStatus() == World.tile.status.notEatenBean) {
-                        world[x][y] = Tileset.FLOWER;
-                    } else {
-                        world[x][y] = Tileset.NOTHING;
-                    }
-                }
-            }
-            for (int x = 0; x < test.width; x++) {
-                for (int y = 0; y < test.height; y++) {
-                    if (world[x][y] == Tileset.NOTHING) {
-                        if (x + 1 < test.width) {
-                            if (test.tiles[x + 1][y].getStatus() == World.tile.status.notEatenBean) {
-                                world[x][y] = Tileset.WALL;
-                            }
-                        }
-                        if (x - 1 >= 0) {
-                            if (test.tiles[x - 1][y].getStatus() == World.tile.status.notEatenBean) {
-                                world[x][y] = Tileset.WALL;
-                            }
-                        }
-                        if (y + 1 < test.height) {
-                            if (test.tiles[x][y + 1].getStatus() == World.tile.status.notEatenBean) {
-                                world[x][y] = Tileset.WALL;
-                            }
-                            if (y - 1 >= 0) {
-                                if (test.tiles[x][y - 1].getStatus() == World.tile.status.notEatenBean) {
-                                    world[x][y] = Tileset.WALL;
-                                }
-                            }
-                        }
-                    }
-                }
-
-
-                // fills in a block 15 tiles wide by 5 tiles ta
-                // draws the world to the screen
-                ter.renderFrame(world);
-            }
+            World.generateWorld(seed);
             System.out.println("World generated with seed: " + seed);
             System.out.println("Press Enter to generate the next world");
             try {
