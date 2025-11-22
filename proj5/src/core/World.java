@@ -138,7 +138,7 @@ public class World {
         return false;
     }
     public boolean isInBoundary(room test) {
-        return test.x_cor + test.halfWid <= width - 2 && test.x_cor - test.halfWid >= 1 && test.y_cor + test.halfHei <= height - 2 && test.y_cor - test.halfHei >= 1;
+        return test.x_cor + test.halfWid <= width - 3 && test.x_cor - test.halfWid >= 2 && test.y_cor + test.halfHei <= height - 3 && test.y_cor - test.halfHei >= 2;
     }
     public Set<room> rooms;
     public tile[][] tiles;

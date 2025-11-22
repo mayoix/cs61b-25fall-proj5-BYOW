@@ -64,6 +64,11 @@ public class RandomWorldSubmissionDemo {
                         }
                     }
                 }
+
+
+                // fills in a block 15 tiles wide by 5 tiles ta
+                // draws the world to the screen
+                ter.renderFrame(world);
             }
             System.out.println("World generated with seed: " + seed);
             System.out.println("Press Enter to generate the next world");
