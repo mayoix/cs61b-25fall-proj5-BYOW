@@ -18,10 +18,18 @@ public class Bean {
         this.eaten = false;
     }
 
-    public int getX() { return x; }
-    public int getY() { return y; }
-    public boolean isEaten() { return eaten; }
-    public void eat() { eaten = true; }
+    public int getX() {
+        return x;
+    }
+    public int getY() {
+        return y;
+    }
+    public boolean isEaten() {
+        return eaten;
+    }
+    public void eat() {
+        eaten = true;
+    }
 
     public String serialize() {
         return x + "," + y + "," + eaten;
@@ -33,7 +41,9 @@ public class Bean {
         int y = Integer.parseInt(parts[1]);
         boolean eaten = Boolean.parseBoolean(parts[2]);
         Bean b = new Bean(x, y);
-        if (eaten) b.eat();
+        if (eaten) {
+            b.eat();
+        }
         return b;
     }
 }

@@ -1,6 +1,6 @@
 package core;
 
-import java.util.StringJoiner;
+//import java.util.StringJoiner;
 
 /**
  * Author: Sherlyn Zheng
@@ -17,8 +17,12 @@ public class Enemy {
         this.y = y;
     }
 
-    public int getX() { return x; }
-    public int getY() { return y; }
+    public int getX() {
+        return x;
+    }
+    public int getY() {
+        return y;
+    }
 
     public void move(int newX, int newY) {
         this.x = newX;

@@ -19,9 +19,15 @@ public class PacMan {
         this.health = health;
     }
 
-    public int getX() { return x; }
-    public int getY() { return y; }
-    public int getHealth() { return health; }
+    public int getX() {
+        return x;
+    }
+    public int getY() {
+        return y;
+    }
+    public int getHealth() {
+        return health;
+    }
 
     public void move(int newX, int newY) {
         this.x = newX;
@@ -29,7 +35,9 @@ public class PacMan {
     }
 
     public void decreaseHealth() {
-        if (health > 0) health--;
+        if (health > 0) {
+            health--;
+        }
     }
 
     public String serialize() {

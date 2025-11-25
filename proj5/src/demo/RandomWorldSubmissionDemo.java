@@ -25,7 +25,9 @@ public class RandomWorldSubmissionDemo {
         ter.initialize(maxWidth, maxHeight);
 
         for (long seed : seeds) {
-            World.generateWorld(seed);
+            World test = new World(seed);
+            TETile[][] map = test.generateWorld();
+            ter.renderFrame(map);
             System.out.println("World generated with seed: " + seed);
             System.out.println("Press Enter to generate the next world");
             try {
