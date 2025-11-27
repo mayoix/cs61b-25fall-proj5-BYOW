@@ -1,12 +1,13 @@
 package core;
 
+import edu.princeton.cs.algs4.In;
 import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
-import demo.ExampleSaveLoad;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.io.File;
 
 import edu.princeton.cs.algs4.StdDraw;
 
@@ -18,20 +19,13 @@ public class Main {
     private static World world;
 
     public static void main(String[] args) {
-        ter = new TERenderer();
-
-        world = new World(1);
-        TETile[][] map = world.generateWorld();
-        ter.initialize(world.width, world.height);
-        ter.renderFrame(map);
-
-        world.countBeans();
+        showStartMenu();
 
         while (!world.isGameOver()) {
 
             handleInput();
             if (!world.isPaused()) {
-                handleInput();
+                //handleInput();
 
                 world.updateEnemies();
 
@@ -44,7 +38,12 @@ public class Main {
             StdDraw.pause(1000);
         }
 
-        System.out.println("Game Over! Final score: " + world.getScore());
+        //System.out.println("Game Over! Final score: " + world.getScore());
+        if (world.winLose) {
+            vicEndScreen();
+        } else {
+            loseEndScreen();
+        }
     }
 
     private static void renderWorld() {
@@ -75,6 +74,160 @@ public class Main {
         ter.renderFrame(tilesWithHUD);
     }
 
+    private static void showStartMenu() {
+        StdDraw.setCanvasSize(800, 600);
+        StdDraw.setXscale(0, 80);
+        StdDraw.setYscale(0, 30);
+
+        StdDraw.clear(Color.black);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(40, 20, "Pacman World");
+        StdDraw.text(40, 15, "Press Enter to start a new game, L to load a game, esc to quit");
+        StdDraw.show();
+
+        while (true) {
+            if (StdDraw.hasNextKeyTyped()) {
+                char c = StdDraw.nextKeyTyped();
+                if (c == '\n') {
+                    int seed = askSeed();
+                    ter = new TERenderer();
+
+                    world = new World(seed);
+                    TETile[][] map = world.generateWorld();
+                    ter.initialize(world.width, world.height + 1);
+                    ter.renderFrame(map);
+
+                    world.countBeans();
+                    return;
+                } else if (c == 27) {
+                    System.exit(0);
+                } else if (c == 'l' || c == 'L') {
+                    String filename = "save.txt";
+                    File file = new File(filename);
+                    if (file.exists()) {
+                        In in = new In(file);
+                        int seed = Integer.parseInt(in.readLine());
+                        ter = new TERenderer();
+                        world = new World(seed);
+                        world.clearEnemies();
+                        String[] pac = in.readLine().split(",");
+                        int pacx = Integer.parseInt(pac[0]);
+                        int pacy = Integer.parseInt(pac[1]);
+                        int health = Integer.parseInt(pac[2]);
+                        int score = Integer.parseInt(pac[3]);
+                        world.adjustPacman(pacx, pacy, health, score);
+                        String curr = in.readLine();
+                        while (!curr.equals("EATENBEAN")) {
+                            if (curr.equals("ENEMIES")) {
+                                curr = in.readLine();
+                                continue;
+                            }
+                            world.addEnemies(Enemy.deserialize(curr));
+                            curr = in.readLine();
+                        }
+                        while (in.hasNextLine()) {
+                            String[] currBean = in.readLine().split(",");
+                            int currx = Integer.parseInt(currBean[0]);
+                            int curry = Integer.parseInt(currBean[1]);
+                            world.changeBeanStatusToEaten(currx, curry);
+                        }
+                        TETile[][] map = world.generateWorld();
+                        ter.initialize(world.width, world.height + 1);
+                        ter.renderFrame(map);
+                        world.countBeans();
+                        world.adjustScore(score);
+                    }
+
+
+                    return;
+                }
+            }
+        }
+    }
+    private static int askSeed() {
+        StringBuilder sb = new StringBuilder();
+
+        while (true) {
+            StdDraw.clear(Color.black);
+            StdDraw.setPenColor(Color.white);
+            StdDraw.text(40, 20, "Enter seed, press Enter to start.");
+            StdDraw.text(40, 15, "Guide: Q--Quit without save, T--Save & Quit, P--Pause & Resume.");
+            StdDraw.text(40, 10, sb.length() == 0 ? "_" : sb.toString());
+            StdDraw.show();
+
+            if (StdDraw.hasNextKeyTyped()) {
+                char c = StdDraw.nextKeyTyped();
+                if (c >= '0' && c <= '9') {
+                    sb.append(c);
+                } else if (c == '\n') {
+                    break;
+                } else if (c == '\b' && sb.length() > 0) {
+                    sb.deleteCharAt(sb.length() - 1);
+                }
+            }
+            StdDraw.pause(100);
+        }
+
+        if (sb.length() == 0) {
+            return 1;
+        }
+        return Integer.parseInt(sb.toString());
+    }
+    private static void vicEndScreen() {
+        StdDraw.setCanvasSize(800, 600);
+        StdDraw.setXscale(0, 80);
+        StdDraw.setYscale(0, 30);
+        StdDraw.clear(Color.black);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(40, 20, "Game Finished! You passed! Your score: " + world.getScore());
+        StdDraw.text(40, 30, "Press any key to exit");
+        StdDraw.show();
+        while (true) {
+            if (StdDraw.hasNextKeyTyped()) {
+                StdDraw.nextKeyTyped();
+                System.exit(0);
+            }
+            StdDraw.pause(20);
+        }
+    }
+    private static void confirmPauseSave() {
+        StdDraw.setCanvasSize(800, 600);
+        StdDraw.setXscale(0, 80);
+        StdDraw.setYscale(0, 30);
+        StdDraw.clear(Color.black);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(40, 20, "Are you sure you want save and quit? Press enter to confirm and Q to decline.");
+        StdDraw.show();
+        while (true) {
+            if (StdDraw.hasNextKeyTyped()) {
+                char c = StdDraw.nextKeyTyped();
+                if (c == '\n') {
+                    world.pause();
+                    world.saveWorld();
+                    System.exit(0);
+                } else if (c == 'q' || c == 'Q') {
+                }
+            }
+            StdDraw.pause(100);
+        }
+    }
+
+    private static void loseEndScreen() {
+        StdDraw.setCanvasSize(800, 600);
+        StdDraw.setXscale(0, 80);
+        StdDraw.setYscale(0, 30);
+        StdDraw.clear(Color.black);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(40, 20, "Game Finished! You lost! Press any key to exit.");
+        StdDraw.show();
+        while (true) {
+            if (StdDraw.hasNextKeyTyped()) {
+                StdDraw.nextKeyTyped();
+                System.exit(0);
+            }
+            StdDraw.pause(20);
+        }
+    }
 
     private static void handleInput() {
         if (StdDraw.hasNextKeyTyped()) {
@@ -107,11 +260,13 @@ public class Main {
                 case ' ':
                     world.pause();
                     break;
+                case 't':
+                case 'T':
+                    confirmPauseSave();
                 default:
                     break;
             }
         }
-
         // arrow keys
         if (StdDraw.isKeyPressed(KeyEvent.VK_UP)) {
             world.movePacManUp();
