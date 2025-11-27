@@ -2,8 +2,10 @@ package core;
 import edu.princeton.cs.algs4.In;
 
 import javax.swing.*;
+import java.io.File;
 import java.util.*;
 
+import edu.princeton.cs.algs4.Out;
 import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
@@ -14,9 +16,11 @@ public class World {
     Random randGenerator;
     public final int width;
     public final int height;
+    public boolean winLose;
 
     private int numEaten;
     private int numBean;
+    private Set<Bean> beans;
 
     private List<Enemy> enemies;
 
@@ -161,15 +165,26 @@ public class World {
         return test.x_cor + test.halfWid <= width - 3 && test.x_cor - test.halfWid >= 2
                 && test.y_cor + test.halfHei <= height - 3 && test.y_cor - test.halfHei >= 2;
     }
+    public void clearEnemies() {
+        enemies = new ArrayList<>();
+    }
+    public void adjustPacman(int x, int y, int health, int score) {
+        pacman = new PacMan(x, y, health);
+        numEaten = score;
+    }
+    public void addEnemies(Enemy e) {
+        enemies.add(e);
+        return;
+    }
     private Set<Room> rooms;
-    private Tile[][] tiles;
+    public Tile[][] tiles;
 
     public World(long inputSeed) {
         randomSeed = inputSeed;
         randGenerator = new Random(randomSeed);
         numRooms = randGenerator.nextInt(20, 30);
-        width = randGenerator.nextInt(30, 60);
-        height = randGenerator.nextInt(40, 70);
+        width = randGenerator.nextInt(50, 70);
+        height = randGenerator.nextInt(40, 50);
         tiles = new Tile[width][height];
         worldSize = height * width;
         rooms = new HashSet<>();
@@ -186,17 +201,14 @@ public class World {
         }
         generateRoomsAndPath();
 
-        pacman = new PacMan(0, 0, 3);
+        pacman = new PacMan(0, 0, 100);
         gameOver = false;
         paused = false;
-
+        winLose = true;
         enemies = new ArrayList<>();
         for (int i = 0; i < numRooms; i++) {
-            // 随机选择一个房间
             List<Room> roomList = new ArrayList<>(rooms);
             Room r = roomList.get(randGenerator.nextInt(roomList.size()));
-
-            // 随机放置在房间范围内
             int ex = r.x_cor - r.halfWid + randGenerator.nextInt(2 * r.halfWid + 1);
             int ey = r.y_cor - r.halfHei + randGenerator.nextInt(2 * r.halfHei + 1);
 
@@ -209,7 +221,11 @@ public class World {
             pacman.move(first.x_cor, first.y_cor);
         }
     }
-
+    public void changeBeanStatusToEaten (int x, int y) {
+        if (tiles[x][y].getStatus() == Tile.Status.notEatenBean) {
+            tiles[x][y].sta = Tile.Status.eatenBean;
+        }
+    }
     private void generateRoomsAndPath() {
         for (int i = 0; i < numRooms; i++) {
             int attempt = 0;
@@ -252,13 +268,12 @@ public class World {
                 }
             }
         }
-
+        beans = new HashSet<>();
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
                 for (Room r : rooms) {
                     if (Math.abs(i - r.x_cor) <= r.halfWid
                             && Math.abs(j - r.y_cor) <= r.halfHei) {
-
                         tiles[i][j].sta = Tile.Status.notEatenBean;
                         break;
                     }
@@ -291,7 +306,9 @@ public class World {
             for (int y = 0; y < height; y++) {
                 if (tiles[x][y].sta == World.Tile.Status.notEatenBean) {
                     world[x][y] = Tileset.FLOWER;
-                } else {
+                } else if (tiles[x][y].sta == World.Tile.Status.eatenBean) {
+                    world[x][y] = Tileset.FLOOR;
+                }else {
                     world[x][y] = Tileset.NOTHING;
                 }
             }
@@ -394,23 +411,20 @@ public class World {
                 }
 
                 if (tiles[x][y].sta == Tile.Status.notEatenBean) {
-                    res[x][y] = Tileset.FLOWER;     // 豆子
+                    res[x][y] = Tileset.FLOWER;
                 } else if (tiles[x][y].sta == Tile.Status.wall) {
                     res[x][y] = Tileset.WALL;
                 } else if (tiles[x][y].sta == Tile.Status.eatenBean) {
                     res[x][y] = Tileset.FLOOR;
                 } else {
-                    res[x][y] = Tileset.NOTHING;    // 空地
+                    res[x][y] = Tileset.NOTHING;
                 }
             }
         }
-
-        res[pacman.getX()][pacman.getY()] = Tileset.AVATAR;
-
         for (Enemy e : enemies) {
             res[e.getX()][e.getY()] = Tileset.UNLOCKED_DOOR;
         }
-
+        res[pacman.getX()][pacman.getY()] = Tileset.AVATAR;
         return res;
     }
 
@@ -459,7 +473,10 @@ public class World {
         }
         pacman.move(nx, ny);
     }
-
+    public void adjustScore(int s) {
+        numEaten = s;
+        return;
+    }
     public void checkBeanCollision() {
         int px = pacman.getX();
         int py = pacman.getY();
@@ -467,6 +484,10 @@ public class World {
         if (tiles[px][py].sta == Tile.Status.notEatenBean) {
             numEaten++;
             tiles[px][py].sta = Tile.Status.eatenBean;
+        }
+        if (numBean == getNumBean()) {
+            gameOver = true;
+            winLose = true;
         }
     }
 
@@ -480,6 +501,8 @@ public class World {
 
                 if (pacman.getHealth() <= 0) {
                     gameOver = true;
+                    winLose = false;
+
                 }
             }
         }
@@ -495,6 +518,26 @@ public class World {
 
     public boolean isPaused() {
         return paused;
+    }
+    public void saveWorld() {
+        String filename = "save.txt";
+        File file = new File(filename);
+        Out out = new Out(filename);
+        out.println(randomSeed);
+        out.println(pacman.getX() + "," + pacman.getY() + "," + pacman.getHealth() + "," + getScore());
+        out.println("ENEMIES");
+        for (Enemy e : enemies) {
+            out.println(e.serialize());
+        }
+        out.println("EATENBEAN");
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if (tiles[i][j].getStatus() == Tile.Status.eatenBean) {
+                    out.println(i + "," + j);
+                }
+            }
+        }
+        out.close();
     }
 
 }
