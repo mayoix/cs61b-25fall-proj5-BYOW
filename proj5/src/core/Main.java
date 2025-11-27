@@ -117,7 +117,7 @@ public class Main {
                         int score = Integer.parseInt(pac[3]);
                         world.adjustPacman(pacx, pacy, health, score);
                         String curr = in.readLine();
-                        while (!curr.equals("EATENBEAN")) {
+                        while (!curr.equals("NOTEATENBEAN")) {
                             if (curr.equals("ENEMIES")) {
                                 curr = in.readLine();
                                 continue;
@@ -129,7 +129,7 @@ public class Main {
                             String[] currBean = in.readLine().split(",");
                             int currx = Integer.parseInt(currBean[0]);
                             int curry = Integer.parseInt(currBean[1]);
-                            world.changeBeanStatusToEaten(currx, curry);
+                            world.changeBeanStatusToNotEaten(currx, curry);
                         }
                         TETile[][] map = world.generateWorld();
                         ter.initialize(world.width, world.height + 1);

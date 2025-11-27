@@ -13,7 +13,7 @@ import tileengine.Tileset;
 
 public class World {
     private long randomSeed;
-    Random randGenerator;
+    private final Random randGenerator;
     public final int width;
     public final int height;
     public boolean winLose;
@@ -37,13 +37,14 @@ public class World {
     private int totalRoomSize;
 
 
-    private class Tile {
+    public class Tile {
 
         public enum Status {
             wall,
             emptySpace,
             notEatenBean,
-            eatenBean
+            eatenBean,
+            floor
         }
         Status sta;
         public Tile(Status s) {
@@ -181,10 +182,10 @@ public class World {
 
     public World(long inputSeed) {
         randomSeed = inputSeed;
-        randGenerator = new Random(randomSeed);
-        numRooms = randGenerator.nextInt(20, 30);
-        width = randGenerator.nextInt(50, 70);
-        height = randGenerator.nextInt(40, 50);
+        this.randGenerator = new Random(randomSeed);
+        numRooms = this.randGenerator.nextInt(20, 30);
+        width = this.randGenerator.nextInt(50, 70);
+        height = this.randGenerator.nextInt(40, 50);
         tiles = new Tile[width][height];
         worldSize = height * width;
         rooms = new HashSet<>();
@@ -221,9 +222,9 @@ public class World {
             pacman.move(first.x_cor, first.y_cor);
         }
     }
-    public void changeBeanStatusToEaten (int x, int y) {
-        if (tiles[x][y].getStatus() == Tile.Status.notEatenBean) {
-            tiles[x][y].sta = Tile.Status.eatenBean;
+    public void changeBeanStatusToNotEaten (int x, int y) {
+        if (tiles[x][y].getStatus() == Tile.Status.floor || tiles[x][y].getStatus() == Tile.Status.eatenBean) {
+            tiles[x][y].sta = Tile.Status.notEatenBean;
         }
     }
     private void generateRoomsAndPath() {
@@ -232,15 +233,15 @@ public class World {
             while (true) {
                 attempt++;
 
-                int x = randGenerator.nextInt(width);
-                int y = randGenerator.nextInt(height);
+                int x = this.randGenerator.nextInt(width);
+                int y = this.randGenerator.nextInt(height);
 
                 int maxBound = (int) Math.min((int) (1.3 * avgRoomSize),
                         (int) (Math.min(width, height) / 2)) / 2;
                 int minBound = (int) Math.max(3, (int) (0.7 * avgRoomSize)) / 2;
 
-                int halfWid = randGenerator.nextInt(minBound, maxBound + 1);
-                int halfHei = randGenerator.nextInt(minBound, maxBound + 1);
+                int halfWid = this.randGenerator.nextInt(minBound, maxBound + 1);
+                int halfHei = this.randGenerator.nextInt(minBound, maxBound + 1);
 
                 Room standByRoom = new Room(x, y, halfWid, halfHei);
                 boolean isGood = true;
@@ -274,7 +275,7 @@ public class World {
                 for (Room r : rooms) {
                     if (Math.abs(i - r.x_cor) <= r.halfWid
                             && Math.abs(j - r.y_cor) <= r.halfHei) {
-                        tiles[i][j].sta = Tile.Status.notEatenBean;
+                        tiles[i][j].sta = Tile.Status.floor;
                         break;
                     }
                 }
@@ -282,7 +283,7 @@ public class World {
         }
 
         List<Room> roomList = new ArrayList<>(rooms);
-        Collections.shuffle(roomList, randGenerator);
+        Collections.shuffle(roomList, this.randGenerator);
 
         for (int i = 1; i < roomList.size(); i++) {
             Room r1 = roomList.get(i - 1);
@@ -294,12 +295,13 @@ public class World {
             );
 
             for (Coordinate p : curr) {
-                tiles[p.x][p.y].sta = Tile.Status.notEatenBean;
+                tiles[p.x][p.y].sta = Tile.Status.floor;
             }
         }
     }
 
     public TETile[][] generateWorld() {
+        sprinkleBeansRandomly(0.25);
         // initialize tiles
         TETile[][] world = new TETile[width][height];
         for (int x = 0; x < width; x++) {
@@ -307,6 +309,8 @@ public class World {
                 if (tiles[x][y].sta == World.Tile.Status.notEatenBean) {
                     world[x][y] = Tileset.FLOWER;
                 } else if (tiles[x][y].sta == World.Tile.Status.eatenBean) {
+                    world[x][y] = Tileset.FLOOR;
+                } else if (tiles[x][y].sta == World.Tile.Status.floor) {
                     world[x][y] = Tileset.FLOOR;
                 }else {
                     world[x][y] = Tileset.NOTHING;
@@ -317,24 +321,24 @@ public class World {
             for (int y = 0; y < height; y++) {
                 if (world[x][y] == Tileset.NOTHING) {
                     if (x + 1 < width) {
-                        if (tiles[x + 1][y].sta == World.Tile.Status.notEatenBean) {
+                        if (tiles[x + 1][y].sta == World.Tile.Status.floor || tiles[x + 1][y].sta == Tile.Status.notEatenBean) {
                             world[x][y] = Tileset.WALL;
                             tiles[x][y].sta = Tile.Status.wall;
                         }
                     }
                     if (x - 1 >= 0) {
-                        if (tiles[x - 1][y].sta == World.Tile.Status.notEatenBean) {
+                        if (tiles[x - 1][y].sta == World.Tile.Status.floor || tiles[x - 1][y].sta == Tile.Status.notEatenBean) {
                             world[x][y] = Tileset.WALL;
                             tiles[x][y].sta = Tile.Status.wall;
                         }
                     }
                     if (y + 1 < height) {
-                        if (tiles[x][y + 1].sta == World.Tile.Status.notEatenBean) {
+                        if (tiles[x][y + 1].sta == World.Tile.Status.floor || tiles[x][y + 1].sta == Tile.Status.notEatenBean) {
                             world[x][y] = Tileset.WALL;
                             tiles[x][y].sta = Tile.Status.wall;
                         }
                         if (y - 1 >= 0) {
-                            if (tiles[x][y - 1].sta == World.Tile.Status.notEatenBean) {
+                            if (tiles[x][y - 1].sta == World.Tile.Status.floor || tiles[x][y - 1].sta == Tile.Status.notEatenBean) {
                                 world[x][y] = Tileset.WALL;
                                 tiles[x][y].sta = Tile.Status.wall;
                             }
@@ -343,8 +347,31 @@ public class World {
                 }
             }
         }
+
+
         return world;
     }
+
+    private void sprinkleBeansRandomly(double beanRatio) {
+        List<Coordinate> floorTiles = new ArrayList<>();
+
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                if (tiles[x][y].sta == Tile.Status.floor) {
+                    floorTiles.add(new Coordinate(x, y));
+                }
+            }
+        }
+
+        int numBeans = (int) (floorTiles.size() * beanRatio);
+        Collections.shuffle(floorTiles, this.randGenerator);
+
+        for (int i = 0; i < numBeans; i++) {
+            Coordinate c = floorTiles.get(i);
+            tiles[c.x][c.y].sta = Tile.Status.notEatenBean;
+        }
+    }
+
 
     public void countBeans() {
         int cnt = 0;
@@ -374,7 +401,7 @@ public class World {
         };
 
         while (true) {
-            int idx = randGenerator.nextInt(4);
+            int idx = this.randGenerator.nextInt(4);
             int nx = e.getX() + dirs[idx][0];
             int ny = e.getY() + dirs[idx][1];
 
@@ -415,6 +442,8 @@ public class World {
                 } else if (tiles[x][y].sta == Tile.Status.wall) {
                     res[x][y] = Tileset.WALL;
                 } else if (tiles[x][y].sta == Tile.Status.eatenBean) {
+                    res[x][y] = Tileset.FLOOR;
+                } else if (tiles[x][y].sta == Tile.Status.floor) {
                     res[x][y] = Tileset.FLOOR;
                 } else {
                     res[x][y] = Tileset.NOTHING;
@@ -529,15 +558,14 @@ public class World {
         for (Enemy e : enemies) {
             out.println(e.serialize());
         }
-        out.println("EATENBEAN");
+        out.println("NOTEATENBEAN");
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
-                if (tiles[i][j].getStatus() == Tile.Status.eatenBean) {
+                if (tiles[i][j].getStatus() == Tile.Status.notEatenBean) {
                     out.println(i + "," + j);
                 }
             }
         }
         out.close();
     }
-
 }
