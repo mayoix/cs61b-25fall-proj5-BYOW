@@ -19,30 +19,31 @@ public class Main {
     private static World world;
 
     public static void main(String[] args) {
-        showStartMenu();
+        while (true) {
+            // 1. 先进入开始菜单，选择新游戏或读档
+            showStartMenu();
 
-        while (!world.isGameOver()) {
-
-            handleInput();
-            if (!world.isPaused()) {
-                //handleInput();
-
-                world.updateEnemies();
-
-                world.checkBeanCollision();
-                world.checkEnemyCollision();
+            // 2. 游戏主循环
+            while (!world.isGameOver()) {
+                handleInput();
+                if (!world.isPaused()) {
+                    world.updateEnemies();
+                    world.checkBeanCollision();
+                    world.checkEnemyCollision();
+                }
+                renderWorld();
+                StdDraw.pause(1000);
             }
-
-            renderWorld();
-
-            StdDraw.pause(1000);
-        }
-
-        //System.out.println("Game Over! Final score: " + world.getScore());
-        if (world.winLose) {
-            vicEndScreen();
-        } else {
-            loseEndScreen();
+            boolean restart;
+            if (world.winLose) {
+                restart = vicEndScreen();
+            } else {
+                restart = loseEndScreen();
+            }
+            if (!restart) {
+                System.exit(0);
+                break;
+            }
         }
     }
 
@@ -93,7 +94,7 @@ public class Main {
                     ter = new TERenderer();
 
                     world = new World(seed);
-                    TETile[][] map = world.generateWorld();
+                    TETile[][] map = world.generateWorld(true);
                     ter.initialize(world.width, world.height + 1);
                     ter.renderFrame(map);
 
@@ -131,7 +132,7 @@ public class Main {
                             int curry = Integer.parseInt(currBean[1]);
                             world.changeBeanStatusToEaten(currx, curry);
                         }
-                        TETile[][] map = world.generateWorld();
+                        TETile[][] map = world.generateWorld(false);
                         ter.initialize(world.width, world.height + 1);
                         ter.renderFrame(map);
                         world.countBeans();
@@ -173,19 +174,23 @@ public class Main {
         }
         return Integer.parseInt(sb.toString());
     }
-    private static void vicEndScreen() {
+    private static boolean vicEndScreen() {
         StdDraw.setCanvasSize(800, 600);
         StdDraw.setXscale(0, 80);
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
         StdDraw.text(40, 20, "Game Finished! You passed! Your score: " + world.getScore());
-        StdDraw.text(40, 30, "Press any key to exit");
+        StdDraw.text(40, 30, "Press R to restart a game, press any other key to exit");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
-                StdDraw.nextKeyTyped();
-                System.exit(0);
+                char c = StdDraw.nextKeyTyped();
+                if (c == 'r' || c == 'R') {
+                    return true;
+                } else {
+                    return false;
+                }
             }
             StdDraw.pause(20);
         }
@@ -212,18 +217,22 @@ public class Main {
         }
     }
 
-    private static void loseEndScreen() {
+    private static boolean loseEndScreen() {
         StdDraw.setCanvasSize(800, 600);
         StdDraw.setXscale(0, 80);
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Game Finished! You lost! Press any key to exit.");
+        StdDraw.text(40, 20, "Game Finished! You lost! Press R to restart a game, press any other key to exit.");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
-                StdDraw.nextKeyTyped();
-                System.exit(0);
+                char c = StdDraw.nextKeyTyped();
+                if (c == 'r' || c == 'R') {
+                    return true;
+                } else {
+                    return false;
+                }
             }
             StdDraw.pause(20);
         }
