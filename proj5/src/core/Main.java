@@ -20,10 +20,8 @@ public class Main {
 
     public static void main(String[] args) {
         while (true) {
-            // 1. 先进入开始菜单，选择新游戏或读档
             showStartMenu();
 
-            // 2. 游戏主循环
             while (!world.isGameOver()) {
                 handleInput();
                 if (!world.isPaused()) {
