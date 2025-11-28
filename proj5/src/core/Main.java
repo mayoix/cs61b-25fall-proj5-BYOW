@@ -179,7 +179,7 @@ public class Main {
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
         StdDraw.text(40, 20, "Game Finished! You passed! Your score: " + world.getScore());
-        StdDraw.text(40, 30, "Press R to restart a game, press any other key to exit");
+        StdDraw.text(40, 15, "Press R to restart a game, press any other key to exit");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {

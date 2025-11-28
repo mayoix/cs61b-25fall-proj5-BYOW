@@ -200,7 +200,7 @@ public class World {
         }
         generateRoomsAndPath();
 
-        pacman = new PacMan(0, 0, 100);
+        pacman = new PacMan(0, 0, 60);
         gameOver = false;
         paused = false;
         winLose = true;
