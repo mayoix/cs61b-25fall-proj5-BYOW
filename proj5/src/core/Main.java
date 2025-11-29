@@ -12,37 +12,63 @@ import java.io.File;
 import edu.princeton.cs.algs4.StdDraw;
 
 public class Main {
-
-    private static final int WIDTH = 80;
-    private static final int HEIGHT = 30;
     private static TERenderer ter;
     private static World world;
 
     public static void main(String[] args) {
         showStartMenu();
-
-        while (!world.isGameOver()) {
-
-            handleInput();
-            if (!world.isPaused()) {
-                //handleInput();
-
-                world.updateEnemies();
-
-                world.checkBeanCollision();
-                world.checkEnemyCollision();
+        while (true) {
+            while (!world.isGameOver()) {
+                handleInput();
+                if (!world.isPaused()) {
+                    world.updateEnemies();
+                    world.checkBeanCollision();
+                    world.checkEnemyCollision();
+                }
+                renderWorld();
+                StdDraw.pause(500);
             }
-
-            renderWorld();
-
-            StdDraw.pause(1000);
+            boolean restart;
+            if (world.winLose) {
+                restart = vicEndScreen();
+            } else {
+                restart = loseEndScreen();
+            }
+            if (!restart) {
+                System.exit(0);
+                break;
+            } else {
+                levelUp(world.getLevel());
+            }
         }
+    }
 
-        //System.out.println("Game Over! Final score: " + world.getScore());
-        if (world.winLose) {
-            vicEndScreen();
-        } else {
-            loseEndScreen();
+    private static void levelUp(int l) {
+        StdDraw.setCanvasSize(800, 600);
+        StdDraw.setXscale(0, 80);
+        StdDraw.setYscale(0, 30);
+
+        StdDraw.clear(Color.black);
+        StdDraw.setPenColor(Color.white);
+        StdDraw.text(40, 20, "Pacman World");
+        StdDraw.text(40, 15, "Press Enter a new seed.");
+        StdDraw.show();
+
+        while (true) {
+            if (StdDraw.hasNextKeyTyped()) {
+                char c = StdDraw.nextKeyTyped();
+                int seed = askSeed();
+                ter = new TERenderer();
+
+                world = new World(seed);
+                TETile[][] map = world.generateWorld(true);
+                ter.initialize(world.width, world.height + 1);
+                ter.renderFrame(map);
+
+                world.countBeans(true, 0, 0);
+                world.setLevel(l + 1);
+                return;
+            }
         }
     }
 
@@ -61,9 +87,10 @@ public class Main {
         }
 
         String hud = String.format(
-                "Health: %d  Score: %d",
+                "Health: %d  Score: %d  Level: %d",
                 world.getPacMan().getHealth(),
-                world.getScore()
+                world.getScore(),
+                world.getLevel()
         );
 
         for (int i = 0; i < Math.min(hud.length(), mapWidth); i++) {
@@ -93,11 +120,11 @@ public class Main {
                     ter = new TERenderer();
 
                     world = new World(seed);
-                    TETile[][] map = world.generateWorld();
+                    TETile[][] map = world.generateWorld(true);
                     ter.initialize(world.width, world.height + 1);
                     ter.renderFrame(map);
 
-                    world.countBeans();
+                    world.countBeans(true, 0, 0);
                     return;
                 } else if (c == 27) {
                     System.exit(0);
@@ -115,9 +142,10 @@ public class Main {
                         int pacy = Integer.parseInt(pac[1]);
                         int health = Integer.parseInt(pac[2]);
                         int score = Integer.parseInt(pac[3]);
+                        int numBeans = Integer.parseInt(pac[4]);
                         world.adjustPacman(pacx, pacy, health, score);
                         String curr = in.readLine();
-                        while (!curr.equals("NOTEATENBEAN")) {
+                        while (!curr.equals("LEVEL")) {
                             if (curr.equals("ENEMIES")) {
                                 curr = in.readLine();
                                 continue;
@@ -125,17 +153,19 @@ public class Main {
                             world.addEnemies(Enemy.deserialize(curr));
                             curr = in.readLine();
                         }
+                        String levelStr = in.readLine();
+                        world.setLevel(Integer.parseInt(levelStr));
+                        curr = in.readLine();
                         while (in.hasNextLine()) {
                             String[] currBean = in.readLine().split(",");
                             int currx = Integer.parseInt(currBean[0]);
                             int curry = Integer.parseInt(currBean[1]);
-                            world.changeBeanStatusToNotEaten(currx, curry);
+                            world.changeBeanStatusToEaten(currx, curry);
                         }
-                        TETile[][] map = world.generateWorld();
+                        TETile[][] map = world.generateWorld(false);
                         ter.initialize(world.width, world.height + 1);
                         ter.renderFrame(map);
-                        world.countBeans();
-                        world.adjustScore(score);
+                        world.countBeans(false, numBeans, score);
                     }
 
 
@@ -173,19 +203,23 @@ public class Main {
         }
         return Integer.parseInt(sb.toString());
     }
-    private static void vicEndScreen() {
+    private static boolean vicEndScreen() {
         StdDraw.setCanvasSize(800, 600);
         StdDraw.setXscale(0, 80);
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Game Finished! You passed! Your score: " + world.getScore());
-        StdDraw.text(40, 30, "Press any key to exit");
+        StdDraw.text(40, 20, "Game Finished! You passed! Your score: " + world.getScore() + ", current level: " + world.getLevel());
+        StdDraw.text(40, 15, "Press R to start the next level, press any other key to exit");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
-                StdDraw.nextKeyTyped();
-                System.exit(0);
+                char c = StdDraw.nextKeyTyped();
+                if (c == 'r' || c == 'R') {
+                    return true;
+                } else {
+                    return false;
+                }
             }
             StdDraw.pause(20);
         }
@@ -212,18 +246,23 @@ public class Main {
         }
     }
 
-    private static void loseEndScreen() {
+    private static boolean loseEndScreen() {
         StdDraw.setCanvasSize(800, 600);
         StdDraw.setXscale(0, 80);
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Game Finished! You lost! Press any key to exit.");
+        StdDraw.text(40, 20, "Game Finished! You lost! \nYour score: " + world.getScore() + "Highest level: " + world.getLevel() +
+                "\nPress R to restart a game, press any other key to exit.");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
-                StdDraw.nextKeyTyped();
-                System.exit(0);
+                char c = StdDraw.nextKeyTyped();
+                if (c == 'r' || c == 'R') {
+                    return true;
+                } else {
+                    return false;
+                }
             }
             StdDraw.pause(20);
         }
