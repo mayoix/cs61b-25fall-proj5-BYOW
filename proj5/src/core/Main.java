@@ -6,7 +6,6 @@ import tileengine.TETile;
 import tileengine.Tileset;
 
 import java.awt.*;
-import java.awt.event.KeyEvent;
 import java.io.File;
 
 import edu.princeton.cs.algs4.StdDraw;
@@ -209,7 +208,8 @@ public class Main {
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Game Finished! You passed! Your score: " + world.getScore() + ", current level: " + world.getLevel());
+        StdDraw.text(40, 20, "Game Finished! You passed! Your score: "
+                + world.getScore() + ", current level: " + world.getLevel());
         StdDraw.text(40, 15, "Press R to start the next level, press any other key to exit");
         StdDraw.show();
         while (true) {
@@ -240,6 +240,7 @@ public class Main {
                     world.saveWorld();
                     System.exit(0);
                 } else if (c == 'q' || c == 'Q') {
+
                 }
             }
             StdDraw.pause(100);
@@ -252,8 +253,9 @@ public class Main {
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Game Finished! You lost! \nYour score: " + world.getScore() + "Highest level: " + world.getLevel() +
-                "\nPress R to restart a game, press any other key to exit.");
+        StdDraw.text(40, 20, "Game Finished! You lost! \nYour score: " + world.getScore()
+                + "Highest level: " + world.getLevel()
+                + "\nPress R to restart a game, press any other key to exit.");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
@@ -305,19 +307,6 @@ public class Main {
                 default:
                     break;
             }
-        }
-        // arrow keys
-        if (StdDraw.isKeyPressed(KeyEvent.VK_UP)) {
-            world.movePacManUp();
-        }
-        if (StdDraw.isKeyPressed(KeyEvent.VK_LEFT)) {
-            world.movePacManLeft();
-        }
-        if (StdDraw.isKeyPressed(KeyEvent.VK_DOWN)) {
-            world.movePacManDown();
-        }
-        if (StdDraw.isKeyPressed(KeyEvent.VK_RIGHT)) {
-            world.movePacManRight();
         }
     }
 }

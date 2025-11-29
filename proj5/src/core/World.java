@@ -1,12 +1,10 @@
 package core;
-import edu.princeton.cs.algs4.In;
 
 import javax.swing.*;
 import java.io.File;
 import java.util.*;
 
 import edu.princeton.cs.algs4.Out;
-import tileengine.TERenderer;
 import tileengine.TETile;
 import tileengine.Tileset;
 
@@ -221,7 +219,7 @@ public class World {
             pacman.move(first.x_cor, first.y_cor);
         }
     }
-    public void changeBeanStatusToEaten (int x, int y) {
+    public void changeBeanStatusToEaten(int x, int y) {
         tiles[x][y].sta = Tile.Status.eatenBean;
     }
     private void generateRoomsAndPath() {
@@ -323,28 +321,28 @@ public class World {
             for (int y = 0; y < height; y++) {
                 if (world[x][y] == Tileset.NOTHING) {
                     if (x + 1 < width) {
-                        if (tiles[x + 1][y].sta == World.Tile.Status.notEatenBean ||
-                                tiles[x + 1][y].sta == World.Tile.Status.eatenBean) {
+                        if (tiles[x + 1][y].sta == World.Tile.Status.notEatenBean
+                                || tiles[x + 1][y].sta == World.Tile.Status.eatenBean) {
                             world[x][y] = Tileset.WALL;
                             tiles[x][y].sta = Tile.Status.wall;
                         }
                     }
                     if (x - 1 >= 0) {
-                        if (tiles[x - 1][y].sta == World.Tile.Status.notEatenBean ||
-                                tiles[x - 1][y].sta == World.Tile.Status.eatenBean) {
+                        if (tiles[x - 1][y].sta == World.Tile.Status.notEatenBean
+                                || tiles[x - 1][y].sta == World.Tile.Status.eatenBean) {
                             world[x][y] = Tileset.WALL;
                             tiles[x][y].sta = Tile.Status.wall;
                         }
                     }
                     if (y + 1 < height) {
-                        if (tiles[x][y + 1].sta == World.Tile.Status.notEatenBean ||
-                                tiles[x][y + 1].sta == World.Tile.Status.eatenBean) {
+                        if (tiles[x][y + 1].sta == World.Tile.Status.notEatenBean
+                                || tiles[x][y + 1].sta == World.Tile.Status.eatenBean) {
                             world[x][y] = Tileset.WALL;
                             tiles[x][y].sta = Tile.Status.wall;
                         }
                         if (y - 1 >= 0) {
-                            if (tiles[x][y - 1].sta == World.Tile.Status.notEatenBean ||
-                                    tiles[x][y - 1].sta == World.Tile.Status.eatenBean) {
+                            if (tiles[x][y - 1].sta == World.Tile.Status.notEatenBean
+                                    || tiles[x][y - 1].sta == World.Tile.Status.eatenBean) {
                                 world[x][y] = Tileset.WALL;
                                 tiles[x][y].sta = Tile.Status.wall;
                             }
