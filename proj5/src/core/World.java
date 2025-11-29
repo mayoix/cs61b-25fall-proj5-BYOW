@@ -27,7 +27,7 @@ public class World {
 
     private boolean gameOver;
     private boolean paused;
-    // private int level;
+    private int level;
 
 
     private final int numRooms;
@@ -181,13 +181,14 @@ public class World {
     public World(long inputSeed) {
         randomSeed = inputSeed;
         randGenerator = new Random(randomSeed);
-        numRooms = randGenerator.nextInt(20, 30);
-        width = randGenerator.nextInt(50, 60);
-        height = randGenerator.nextInt(40, 50);
+        numRooms = randGenerator.nextInt(10, 15);
+        width = randGenerator.nextInt(10, 20);
+        height = randGenerator.nextInt(10, 11);
         tiles = new Tile[width][height];
         worldSize = height * width;
         rooms = new ArrayList<>();
         avgRoomSize = (int) Math.sqrt(worldSize / (double) numRooms);
+        level = 1;
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
                 tiles[i][j] = new Tile(Tile.Status.emptySpace);
@@ -355,17 +356,22 @@ public class World {
         return world;
     }
 
-    public void countBeans() {
-        int cnt = 0;
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
-                if (tiles[x][y].sta == Tile.Status.notEatenBean) {
-                    cnt++;
+    public void countBeans(boolean isNew, int num, int s) {
+        if (isNew) {
+            int cnt = 0;
+            for (int x = 0; x < width; x++) {
+                for (int y = 0; y < height; y++) {
+                    if (tiles[x][y].sta == Tile.Status.notEatenBean) {
+                        cnt++;
+                    }
                 }
             }
+            numBean = cnt;
+            numEaten = 0;
+        } else {
+            numBean = num;
+            numEaten = s;
         }
-        numBean = cnt;
-        numEaten = 0;
     }
 
     public void updateEnemies() {
@@ -475,10 +481,7 @@ public class World {
         }
         pacman.move(nx, ny);
     }
-    public void adjustScore(int s) {
-        numEaten = s;
-        return;
-    }
+
     public void checkBeanCollision() {
         int px = pacman.getX();
         int py = pacman.getY();
@@ -525,11 +528,13 @@ public class World {
         File file = new File(filename);
         Out out = new Out(filename);
         out.println(randomSeed);
-        out.println(pacman.getX() + "," + pacman.getY() + "," + pacman.getHealth() + "," + getScore());
+        out.println(pacman.getX() + "," + pacman.getY() + "," + pacman.getHealth() + "," + getScore() + "," + numBean);
         out.println("ENEMIES");
         for (Enemy e : enemies) {
             out.println(e.serialize());
         }
+        out.println("LEVEL");
+        out.println(level);
         out.println("EATENBEAN");
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
@@ -538,7 +543,15 @@ public class World {
                 }
             }
         }
+
         out.close();
     }
 
+    public int getLevel() {
+        return level;
+    }
+
+    public void setLevel(int i) {
+        level = i;
+    }
 }
