@@ -6,6 +6,7 @@ import tileengine.TETile;
 import tileengine.Tileset;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.io.File;
 
 import edu.princeton.cs.algs4.StdDraw;
@@ -307,6 +308,18 @@ public class Main {
                 default:
                     break;
             }
+        }
+        if (StdDraw.isKeyPressed(KeyEvent.VK_UP)) {
+            world.movePacManUp();
+        }
+        if (StdDraw.isKeyPressed(KeyEvent.VK_LEFT)) {
+            world.movePacManLeft();
+        }
+        if (StdDraw.isKeyPressed(KeyEvent.VK_DOWN)) {
+            world.movePacManDown();
+        }
+        if (StdDraw.isKeyPressed(KeyEvent.VK_RIGHT)) {
+            world.movePacManRight();
         }
     }
 }

@@ -180,8 +180,8 @@ public class World {
         randomSeed = inputSeed;
         randGenerator = new Random(randomSeed);
         numRooms = randGenerator.nextInt(10, 15);
-        width = randGenerator.nextInt(10, 20);
-        height = randGenerator.nextInt(10, 11);
+        width = randGenerator.nextInt(50, 70);
+        height = randGenerator.nextInt(40, 50);
         tiles = new Tile[width][height];
         worldSize = height * width;
         rooms = new ArrayList<>();
