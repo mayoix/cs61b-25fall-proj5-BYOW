@@ -60,12 +60,10 @@ public class Main {
                 char c = StdDraw.nextKeyTyped();
                 int seed = askSeed();
                 ter = new TERenderer();
-
                 world = new World(seed);
                 TETile[][] map = world.generateWorld(true);
                 ter.initialize(world.width, world.height + 2);
                 ter.renderFrame(map);
-
                 world.countBeans(true, 0, 0);
                 world.setLevel(l + 1);
                 return;
@@ -186,9 +184,12 @@ public class Main {
                         }
                         String levelStr = in.readLine();
                         world.setLevel(Integer.parseInt(levelStr));
-                        in.readLine();
                         curr = in.readLine();
                         while (!curr.equals("HEALTHBEAN")) {
+                            if (curr.equals("EATENBEAN")) {
+                                curr = in.readLine();
+                                continue;
+                            }
                             String[] currBean = curr.split(",");
                             int currx = Integer.parseInt(currBean[0]);
                             int curry = Integer.parseInt(currBean[1]);

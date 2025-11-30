@@ -1,6 +1,5 @@
 package core;
 
-import javax.swing.*;
 import java.io.File;
 import java.util.*;
 
@@ -191,8 +190,8 @@ public class World {
         randomSeed = inputSeed;
         randGenerator = new Random(randomSeed);
         numRooms = randGenerator.nextInt(20, 35);
-        width = randGenerator.nextInt(30, 60);
-        height = randGenerator.nextInt(40, 50);
+        width = randGenerator.nextInt(30, 40);//3060
+        height = randGenerator.nextInt(40, 50);//4050
         tiles = new Tile[width][height];
         worldSize = height * width;
         rooms = new ArrayList<>();
@@ -210,7 +209,7 @@ public class World {
         }
         generateRoomsAndPath();
 
-        pacman = new PacMan(0, 0, 60);
+        pacman = new PacMan(0, 0, randGenerator.nextInt(30, 40));
         gameOver = false;
         paused = false;
         winLose = true;
@@ -476,7 +475,7 @@ public class World {
         return numEaten;
     }
 
-    public int getNumBean() {
+    public int getNumEaten() {
         return numEaten;
     }
 
@@ -522,11 +521,12 @@ public class World {
             if (tiles[px][py].isHealthBean()) {
                 pacman.decreaseHealth(1);
                 tiles[px][py].setHealthBean(false);
+            } else {
+                numEaten++;
             }
-            numEaten++;
             tiles[px][py].sta = Tile.Status.eatenBean;
         }
-        if (numBean == getNumBean()) {
+        if (numBean == getNumEaten()) {
             gameOver = true;
             winLose = true;
         }
