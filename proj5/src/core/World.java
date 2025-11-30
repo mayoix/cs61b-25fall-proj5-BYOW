@@ -10,7 +10,7 @@ import tileengine.Tileset;
 
 
 public class World {
-    private long randomSeed;
+    private final long randomSeed;
     Random randGenerator;
     public final int width;
     public final int height;
@@ -31,7 +31,6 @@ public class World {
     private final int numRooms;
     private final int worldSize;
     private final int avgRoomSize;
-    private int totalRoomSize;
 
 
     private class Tile {
@@ -179,8 +178,8 @@ public class World {
     public World(long inputSeed) {
         randomSeed = inputSeed;
         randGenerator = new Random(randomSeed);
-        numRooms = randGenerator.nextInt(10, 15);
-        width = randGenerator.nextInt(50, 70);
+        numRooms = randGenerator.nextInt(20, 35);
+        width = randGenerator.nextInt(30, 60);
         height = randGenerator.nextInt(40, 50);
         tiles = new Tile[width][height];
         worldSize = height * width;

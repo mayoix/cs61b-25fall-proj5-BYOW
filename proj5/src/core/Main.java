@@ -14,6 +14,7 @@ import edu.princeton.cs.algs4.StdDraw;
 public class Main {
     private static TERenderer ter;
     private static World world;
+    private static StringBuilder quitCmd = new StringBuilder();
 
     public static void main(String[] args) {
         showStartMenu();
@@ -109,13 +110,13 @@ public class Main {
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
         StdDraw.text(40, 20, "Pacman World");
-        StdDraw.text(40, 15, "Press Enter to start a new game, L to load a game, esc to quit");
+        StdDraw.text(40, 15, "Press N to start a new game, L to load a game, esc to quit");
         StdDraw.show();
 
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
                 char c = StdDraw.nextKeyTyped();
-                if (c == '\n') {
+                if (c == 'n' || c == 'N') {
                     int seed = askSeed();
                     ter = new TERenderer();
 
@@ -180,8 +181,8 @@ public class Main {
         while (true) {
             StdDraw.clear(Color.black);
             StdDraw.setPenColor(Color.white);
-            StdDraw.text(40, 20, "Enter seed, press Enter to start.");
-            StdDraw.text(40, 15, "Guide: Q--Quit without save, T--Save & Quit, P--Pause & Resume.");
+            StdDraw.text(40, 20, "Enter seed, press S to start.");
+            StdDraw.text(40, 15, "Guide: S--Start, :Q--Save & Quit, P--Pause & Resume.");
             StdDraw.text(40, 10, sb.length() == 0 ? "_" : sb.toString());
             StdDraw.show();
 
@@ -189,7 +190,7 @@ public class Main {
                 char c = StdDraw.nextKeyTyped();
                 if (c >= '0' && c <= '9') {
                     sb.append(c);
-                } else if (c == '\n') {
+                } else if (c == 'S' || c == 's') {
                     break;
                 } else if (c == '\b' && sb.length() > 0) {
                     sb.deleteCharAt(sb.length() - 1);
@@ -231,7 +232,7 @@ public class Main {
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Are you sure you want save and quit? Press enter to confirm and Q to decline.");
+        StdDraw.text(40, 20, "Are you sure you want save and quit? Press enter to confirm.");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
@@ -240,8 +241,6 @@ public class Main {
                     world.pause();
                     world.saveWorld();
                     System.exit(0);
-                } else if (c == 'q' || c == 'Q') {
-
                 }
             }
             StdDraw.pause(100);
@@ -272,54 +271,35 @@ public class Main {
     }
 
     private static void handleInput() {
-        if (StdDraw.hasNextKeyTyped()) {
-            char key = StdDraw.nextKeyTyped();
-
-            switch (key) {
-                case 'w':
-                case 'W':
-                    world.movePacManUp();
-                    break;
-                case 'a':
-                case 'A':
-                    world.movePacManLeft();
-                    break;
-                case 's':
-                case 'S':
-                    world.movePacManDown();
-                    break;
-                case 'd':
-                case 'D':
-                    world.movePacManRight();
-                    break;
-                case 'q':
-                case 'Q':
-                    System.out.println("Quitting game...");
-                    System.exit(0);
-                    break;
-                case 'p':
-                case 'P':
-                case ' ':
-                    world.pause();
-                    break;
-                case 't':
-                case 'T':
-                    confirmPauseSave();
-                default:
-                    break;
+        while (StdDraw.hasNextKeyTyped()) {
+            char typed = StdDraw.nextKeyTyped();
+            if (typed == ':' || typed == 'q' || typed == 'Q') {
+                quitCmd.append(typed);
+                if (quitCmd.length() > 2) {
+                    quitCmd.delete(0, quitCmd.length() - 2);
+                }
+            }
+            if (quitCmd.toString().equals(":q") || quitCmd.toString().equals(":Q")) {
+                quitCmd.delete(0, quitCmd.length() - 1);
+                world.pause();;
+                confirmPauseSave();
+                return;
             }
         }
-        if (StdDraw.isKeyPressed(KeyEvent.VK_UP)) {
+        if (StdDraw.isKeyPressed(KeyEvent.VK_UP) || StdDraw.isKeyPressed(KeyEvent.VK_W)) {
             world.movePacManUp();
         }
-        if (StdDraw.isKeyPressed(KeyEvent.VK_LEFT)) {
+        if (StdDraw.isKeyPressed(KeyEvent.VK_LEFT) || StdDraw.isKeyPressed(KeyEvent.VK_A)) {
             world.movePacManLeft();
         }
-        if (StdDraw.isKeyPressed(KeyEvent.VK_DOWN)) {
+        if (StdDraw.isKeyPressed(KeyEvent.VK_DOWN) || StdDraw.isKeyPressed(KeyEvent.VK_S)) {
             world.movePacManDown();
         }
-        if (StdDraw.isKeyPressed(KeyEvent.VK_RIGHT)) {
+        if (StdDraw.isKeyPressed(KeyEvent.VK_RIGHT) || StdDraw.isKeyPressed(KeyEvent.VK_D)) {
             world.movePacManRight();
+        }
+        if (StdDraw.isKeyPressed(KeyEvent.VK_P)) {
+            world.pause();
         }
     }
 }
