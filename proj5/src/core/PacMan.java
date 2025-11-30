@@ -34,9 +34,9 @@ public class PacMan {
         this.y = newY;
     }
 
-    public void decreaseHealth() {
+    public void decreaseHealth(int x) {
         if (health > 0) {
-            health--;
+            health += x;
         }
     }
 

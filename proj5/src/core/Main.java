@@ -27,7 +27,7 @@ public class Main {
                     world.checkEnemyCollision();
                 }
                 renderWorld();
-                StdDraw.pause(500);
+                StdDraw.pause(100);
             }
             boolean restart;
             if (world.winLose) {
@@ -63,7 +63,7 @@ public class Main {
 
                 world = new World(seed);
                 TETile[][] map = world.generateWorld(true);
-                ter.initialize(world.width, world.height + 1);
+                ter.initialize(world.width, world.height + 2);
                 ter.renderFrame(map);
 
                 world.countBeans(true, 0, 0);
@@ -74,29 +74,59 @@ public class Main {
     }
 
     private static void renderWorld() {
+        int tx = (int) StdDraw.mouseX();
+        int ty = (int) StdDraw.mouseY();
         TETile[][] originalTiles = world.getTiles();
         int mapWidth = world.width;
         int mapHeight = world.height;
 
-        TETile[][] tilesWithHUD = new TETile[mapWidth][mapHeight + 1];
+        TETile[][] tilesWithHUD = new TETile[mapWidth][mapHeight + 2];
 
         for (int x = 0; x < mapWidth; x++) {
             for (int y = 0; y < mapHeight; y++) {
                 tilesWithHUD[x][y] = originalTiles[x][y];
             }
             tilesWithHUD[x][mapHeight] = Tileset.NOTHING;
+            tilesWithHUD[x][mapHeight + 1] = Tileset.NOTHING;
         }
-
-        String hud = String.format(
-                "Health: %d  Score: %d  Level: %d",
+        String mouseInfo = "None";
+        if (tx >= 0 && tx < mapWidth && ty >= 0 && ty < mapHeight) {
+            World.Tile.Status sta = world.tiles[tx][ty].getStatus();
+            switch (sta) {
+                case notEatenBean:
+                    mouseInfo = "Bean";
+                    break;
+                case wall:
+                    mouseInfo = "Wall";
+                    break;
+                case emptySpace:
+                    mouseInfo = "Void";
+                    break;
+                case eatenBean:
+                    mouseInfo = "Floor";
+                    break;
+                default:
+                    mouseInfo = "Unknown";
+            }
+        }
+        String hud1 = String.format(
+                "Health: %d  Score: %d",
                 world.getPacMan().getHealth(),
-                world.getScore(),
-                world.getLevel()
+                world.getScore()
+        );
+        String hud2 = String.format(
+                "Level: %d  Mouse: %s",
+                world.getLevel(),
+                mouseInfo
         );
 
-        for (int i = 0; i < Math.min(hud.length(), mapWidth); i++) {
-            char c = hud.charAt(i);
+        for (int i = 0; i < Math.min(hud1.length(), mapWidth); i++) {
+            char c = hud1.charAt(i);
             tilesWithHUD[i][mapHeight] = new TETile(c, Color.white, Color.black, "c", 12 + i);
+        }
+        for (int i = 0; i < Math.min(hud2.length(), mapWidth); i++) {
+            char c = hud2.charAt(i);
+            tilesWithHUD[i][mapHeight + 1] = new TETile(c, Color.white, Color.black, "c", 12 + i);
         }
 
         ter.renderFrame(tilesWithHUD);
@@ -122,7 +152,7 @@ public class Main {
 
                     world = new World(seed);
                     TETile[][] map = world.generateWorld(true);
-                    ter.initialize(world.width, world.height + 1);
+                    ter.initialize(world.width, world.height + 2);
                     ter.renderFrame(map);
 
                     world.countBeans(true, 0, 0);
@@ -156,20 +186,30 @@ public class Main {
                         }
                         String levelStr = in.readLine();
                         world.setLevel(Integer.parseInt(levelStr));
+                        in.readLine();
                         curr = in.readLine();
-                        while (in.hasNextLine()) {
-                            String[] currBean = in.readLine().split(",");
+                        while (!curr.equals("HEALTHBEAN")) {
+                            String[] currBean = curr.split(",");
                             int currx = Integer.parseInt(currBean[0]);
                             int curry = Integer.parseInt(currBean[1]);
                             world.changeBeanStatusToEaten(currx, curry);
+                            curr = in.readLine();
+                        }
+                        while (in.hasNextLine()) {
+                            String line = in.readLine().trim();
+                            if (line.isEmpty()) {
+                                continue;
+                            }
+                            String[] hb = line.split(",");
+                            int hx = Integer.parseInt(hb[0]);
+                            int hy = Integer.parseInt(hb[1]);
+                            world.changeHealthBean(hx, hy);
                         }
                         TETile[][] map = world.generateWorld(false);
-                        ter.initialize(world.width, world.height + 1);
+                        ter.initialize(world.width, world.height + 2);
                         ter.renderFrame(map);
                         world.countBeans(false, numBeans, score);
                     }
-
-
                     return;
                 }
             }

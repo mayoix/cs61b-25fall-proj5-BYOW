@@ -13,8 +13,10 @@ public class World {
     private final long randomSeed;
     Random randGenerator;
     public final int width;
+    public int countTimeEnemy = 0;
     public final int height;
     public boolean winLose;
+
 
     private int numEaten;
     private int numBean;
@@ -33,7 +35,7 @@ public class World {
     private final int avgRoomSize;
 
 
-    private class Tile {
+    class Tile {
 
         public enum Status {
             wall,
@@ -41,13 +43,23 @@ public class World {
             notEatenBean,
             eatenBean
         }
+        boolean healthBean;
         Status sta;
         public Tile(Status s) {
             sta = s;
+            healthBean = false;
         }
 
         public Status getStatus() {
             return sta;
+        }
+
+        public boolean isHealthBean() {
+            return healthBean;
+        }
+
+        public void setHealthBean(boolean healthBean) {
+            this.healthBean = healthBean;
         }
     }
     public class Point {
@@ -221,6 +233,10 @@ public class World {
     public void changeBeanStatusToEaten(int x, int y) {
         tiles[x][y].sta = Tile.Status.eatenBean;
     }
+    public void changeHealthBean(int x, int y) {
+        tiles[x][y].sta = Tile.Status.notEatenBean;
+        tiles[x][y].setHealthBean(true);
+    }
     private void generateRoomsAndPath() {
         for (int i = 0; i < numRooms; i++) {
             int attempt = 0;
@@ -300,10 +316,22 @@ public class World {
             for (int y = 0; y < height; y++) {
                 if (tiles[x][y].sta == World.Tile.Status.notEatenBean) {
                     if (!isNew) {
-                        world[x][y] = Tileset.FLOWER;
+                        if (tiles[x][y].isHealthBean()) {
+                            world[x][y] = Tileset.CELL;
+                        } else {
+                            world[x][y] = Tileset.FLOWER;
+                        }
                     } else {
                         if (randGenerator.nextDouble() < 0.3) {
-                            world[x][y] = Tileset.FLOWER;
+                                if (randGenerator.nextDouble() < 0.1) {
+                                    tiles[x][y].setHealthBean(true);
+                                    world[x][y] = Tileset.CELL;
+                                } else {
+                                    tiles[x][y].setHealthBean(false);
+                                    world[x][y] = Tileset.FLOWER;
+                                }
+
+
                         } else {
                             tiles[x][y].sta = Tile.Status.eatenBean;
                             world[x][y] = Tileset.FLOOR;
@@ -358,7 +386,7 @@ public class World {
             int cnt = 0;
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
-                    if (tiles[x][y].sta == Tile.Status.notEatenBean) {
+                    if (tiles[x][y].sta == Tile.Status.notEatenBean && !tiles[x][y].isHealthBean()) {
                         cnt++;
                     }
                 }
@@ -372,8 +400,11 @@ public class World {
     }
 
     public void updateEnemies() {
-        for (Enemy e : enemies) {
-            moveEnemies(e);
+        countTimeEnemy++;
+        if (countTimeEnemy % 5 == 0) {
+            for (Enemy e : enemies) {
+                moveEnemies(e);
+            }
         }
     }
 
@@ -416,7 +447,11 @@ public class World {
                 }
 
                 if (tiles[x][y].sta == Tile.Status.notEatenBean) {
-                    res[x][y] = Tileset.FLOWER;
+                    if (tiles[x][y].isHealthBean()) {
+                        res[x][y] = Tileset.CELL;
+                    } else {
+                        res[x][y] = Tileset.FLOWER;
+                    }
                 } else if (tiles[x][y].sta == Tile.Status.wall) {
                     res[x][y] = Tileset.WALL;
                 } else if (tiles[x][y].sta == Tile.Status.eatenBean) {
@@ -484,6 +519,10 @@ public class World {
         int py = pacman.getY();
 
         if (tiles[px][py].sta == Tile.Status.notEatenBean) {
+            if (tiles[px][py].isHealthBean()) {
+                pacman.decreaseHealth(1);
+                tiles[px][py].setHealthBean(false);
+            }
             numEaten++;
             tiles[px][py].sta = Tile.Status.eatenBean;
         }
@@ -499,7 +538,7 @@ public class World {
 
         for (Enemy e : enemies) {
             if (e.getX() == px && e.getY() == py) {
-                pacman.decreaseHealth();
+                pacman.decreaseHealth(-1);
 
                 if (pacman.getHealth() <= 0) {
                     gameOver = true;
@@ -536,6 +575,14 @@ public class World {
         for (int i = 0; i < width; i++) {
             for (int j = 0; j < height; j++) {
                 if (tiles[i][j].getStatus() == Tile.Status.eatenBean) {
+                    out.println(i + "," + j);
+                }
+            }
+        }
+        out.println("HEALTHBEAN");
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                if (tiles[i][j].getStatus() == Tile.Status.notEatenBean && tiles[i][j].isHealthBean()) {
                     out.println(i + "," + j);
                 }
             }
