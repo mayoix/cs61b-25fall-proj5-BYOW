@@ -15,6 +15,7 @@ public class Main {
     private static TERenderer ter;
     private static World world;
     private static StringBuilder quitCmd = new StringBuilder();
+    public static int seed;
 
     public static void main(String[] args) {
         showStartMenu();
@@ -58,7 +59,7 @@ public class Main {
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
                 char c = StdDraw.nextKeyTyped();
-                int seed = askSeed();
+                askSeed();
                 ter = new TERenderer();
                 world = new World(seed);
                 TETile[][] map = world.generateWorld(true);
@@ -145,7 +146,7 @@ public class Main {
             if (StdDraw.hasNextKeyTyped()) {
                 char c = StdDraw.nextKeyTyped();
                 if (c == 'n' || c == 'N') {
-                    int seed = askSeed();
+                    askSeed();
                     ter = new TERenderer();
 
                     world = new World(seed);
@@ -216,7 +217,7 @@ public class Main {
             }
         }
     }
-    private static int askSeed() {
+    private static void askSeed() {
         StringBuilder sb = new StringBuilder();
 
         while (true) {
@@ -232,6 +233,22 @@ public class Main {
                 if (c >= '0' && c <= '9') {
                     sb.append(c);
                 } else if (c == 'S' || c == 's') {
+                    seed = Integer.parseInt(sb.toString());
+                    while (true) {
+                        StdDraw.clear(Color.black);
+                        StdDraw.setPenColor(Color.white);
+                        StdDraw.text(40, 20, "Your seed is " + seed + ", press Y to confirm start, N to decline");
+                        StdDraw.show();
+                        if (StdDraw.hasNextKeyTyped()) {
+                            char t = StdDraw.nextKeyTyped();
+                            if (t == 'n' || t == 'N') {
+                                System.exit(0);
+                            } else if (t == 'Y' || t == 'y') {
+                                break;
+                            }
+                        }
+                        StdDraw.pause(100);
+                    }
                     break;
                 } else if (c == '\b' && sb.length() > 0) {
                     sb.deleteCharAt(sb.length() - 1);
@@ -239,11 +256,6 @@ public class Main {
             }
             StdDraw.pause(100);
         }
-
-        if (sb.length() == 0) {
-            return 1;
-        }
-        return Integer.parseInt(sb.toString());
     }
     private static boolean vicEndScreen() {
         StdDraw.setCanvasSize(800, 600);
