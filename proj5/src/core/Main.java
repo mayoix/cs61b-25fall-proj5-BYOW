@@ -53,7 +53,7 @@ public class Main {
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
         StdDraw.text(40, 20, "Pacman World");
-        StdDraw.text(40, 15, "Press Enter a new seed.");
+        StdDraw.text(40, 15, "Press any key to continue.");
         StdDraw.show();
 
         while (true) {
@@ -148,7 +148,6 @@ public class Main {
                 if (c == 'n' || c == 'N') {
                     askSeed();
                     ter = new TERenderer();
-
                     world = new World(seed);
                     TETile[][] map = world.generateWorld(true);
                     ter.initialize(world.width, world.height + 2);
@@ -163,7 +162,7 @@ public class Main {
                     File file = new File(filename);
                     if (file.exists()) {
                         In in = new In(file);
-                        int seed = Integer.parseInt(in.readLine());
+                        seed = Integer.parseInt(in.readLine());
                         ter = new TERenderer();
                         world = new World(seed);
                         world.clearEnemies();
@@ -219,7 +218,6 @@ public class Main {
     }
     private static void askSeed() {
         StringBuilder sb = new StringBuilder();
-
         while (true) {
             StdDraw.clear(Color.black);
             StdDraw.setPenColor(Color.white);
@@ -233,7 +231,11 @@ public class Main {
                 if (c >= '0' && c <= '9') {
                     sb.append(c);
                 } else if (c == 'S' || c == 's') {
-                    seed = Integer.parseInt(sb.toString());
+                    if (sb.length() == 0) {
+                        seed = 1;
+                    } else  {
+                        seed = Integer.parseInt(sb.toString());
+                    }
                     while (true) {
                         StdDraw.clear(Color.black);
                         StdDraw.setPenColor(Color.white);
@@ -263,9 +265,9 @@ public class Main {
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Game Finished! You passed! Your score: "
-                + world.getScore() + ", current level: " + world.getLevel());
-        StdDraw.text(40, 15, "Press R to start the next level, press any other key to exit");
+        StdDraw.text(40, 20, "Game Finished! You passed! Your score: " + world.getScore());
+        StdDraw.text(40, 15, "Current level: " + world.getLevel());
+        StdDraw.text(40, 10, "Press R to start the next level, press any other key to exit");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {
@@ -306,9 +308,9 @@ public class Main {
         StdDraw.setYscale(0, 30);
         StdDraw.clear(Color.black);
         StdDraw.setPenColor(Color.white);
-        StdDraw.text(40, 20, "Game Finished! You lost! \nYour score: " + world.getScore()
-                + "Highest level: " + world.getLevel()
-                + "\nPress R to restart a game, press any other key to exit.");
+        StdDraw.text(40, 20, "Game Finished! You lost! Your score: " + world.getScore());
+        StdDraw.text(40, 15, "Highest level: " + world.getLevel());
+        StdDraw.text(40, 10, "Press R to restart a game, press any other key to exit.");
         StdDraw.show();
         while (true) {
             if (StdDraw.hasNextKeyTyped()) {

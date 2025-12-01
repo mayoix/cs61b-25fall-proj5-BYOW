@@ -190,7 +190,7 @@ public class World {
         randomSeed = inputSeed;
         randGenerator = new Random(randomSeed);
         numRooms = randGenerator.nextInt(20, 35);
-        width = randGenerator.nextInt(30, 40);//3060
+        width = randGenerator.nextInt(30, 40);//3040
         height = randGenerator.nextInt(40, 50);//4050
         tiles = new Tile[width][height];
         worldSize = height * width;
